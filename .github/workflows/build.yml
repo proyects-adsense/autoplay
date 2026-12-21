@@ -1,28 +1,16 @@
-name: Build Nbot (Windows MSVC)
+- name: Build (build.bat)
+  shell: cmd
+  run: build.bat
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+- name: Stage runtime files
+  shell: cmd
+  run: |
+    if not exist build\config mkdir build\config
+    xcopy /E /I /Y config\* build\config\
 
-jobs:
-  build:
-    runs-on: windows-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup MSVC (Visual Studio Build Tools)
-        uses: ilammy/msvc-dev-cmd@v1
-
-      - name: Build (build.bat)
-        shell: cmd
-        run: build.bat
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nbot-windows-x64
-          path: build\nbot.exe
-          if-no-files-found: error
+- name: Upload artifact
+  uses: actions/upload-artifact@v4
+  with:
+    name: nbot-windows-x64
+    path: build\
+    if-no-files-found: error
